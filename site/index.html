@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mallow — Nobody has to ask when the last feed was</title>
+  <meta name="description" content="Mallow is a free baby tracker for feeds, diapers, sleep and growth. Logged in about five seconds, on every caregiver's phone.">
+  <meta name="theme-color" content="#F6F7F4">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/figtree-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#hero">Skip to content</a>
+
+  <!-- Day + night background layers, crossfaded by scroll -->
+  <div class="bg-day" aria-hidden="true"></div>
+  <div class="bg-night" aria-hidden="true"></div>
+
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <!-- ============ Hand-drawn doodle library (64 x 64) ============ -->
+      <symbol id="d-bottle" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M28.6 19.2c-.5-4.7 1-8.8 3.7-10.8 2.8 2.2 4.2 6.3 3.6 10.8"/>
+          <path d="M23.4 21.3c3-2.2 14-2.3 17.6-.2l-.9 5.7c-4.8 1.8-11 1.7-15.9 0z" fill="#FEE951"/>
+          <path d="M25.2 27.4c4.4-1.5 9.6-1.4 13.8.1l2.5 24.2c.4 4-2.5 6.8-9.4 6.9-7-.1-9.9-2.8-9.5-6.8z"/>
+          <path d="M28.4 35.6c2.4.8 4.9.8 7.3 0M28.7 41.4c2.5.8 4.8.8 7.3 0M29 47.2c1.8.6 3.5.6 5.2 0"/>
+        </g>
+      </symbol>
+      <symbol id="d-pacifier" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="32" cy="23" r="9.5" fill="#FEE951"/>
+          <path d="M32 17.5c1.6 1.8 1.6 3.8 0 5.6"/>
+          <path d="M13.5 30.5c1.8 10.5 10 15.2 18.5 15.2s16.7-4.7 18.5-15.2c-6.1 2.2-12.3 3.3-18.5 3.3s-12.4-1.1-18.5-3.3z" fill="#FEE951"/>
+          <path d="M21.2 39.8c-1.3 8.1 3.7 13.9 10.8 13.9s12.1-5.8 10.8-13.9"/>
+          <path d="M16.2 27.8c2.4 1.1 4.8 1.8 7.2 2.3M47.8 27.8c-2.4 1.1-4.8 1.8-7.2 2.3"/>
+        </g>
+      </symbol>
+      <symbol id="d-rattle" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="32" cy="21.5" r="14" fill="#FEE951"/>
+          <path d="M32 7.5v5M18.5 21.5h5M40.5 21.5h5M22.5 12l3.6 3.6M41.5 12l-3.6 3.6"/>
+          <path d="M28.5 35.2l7-.8-2.1 17.8c-.5 4.2-3.7 4.1-4.2-.1z"/>
+          <path d="M31.8 52.4c-1.8 5.6-9.4 5.8-10.8.8M31.8 52.4c1.8 5.6 9.4 5.8 10.8.8"/>
+        </g>
+      </symbol>
+      <symbol id="d-star" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 6.5c2.6 7 4.7 11 7.2 14.6 4.5-.2 9.7-.8 16-2.3-3.6 6.2-5.5 10.7-6.4 15.3 2.7 4.1 6.2 8.3 10.6 13.2-7.4-.6-12.8-.5-17.5.3-2.9 4.3-5.6 9-8.2 14.8-3.1-6-5.9-10.5-8.9-14.8-4.6-.8-9.7-.9-16.2-.2 4.3-4.8 7.4-9.2 9.7-13.4-1.2-4.5-3.2-8.8-6.4-14.9 6.2 1.4 11.1 2 15.5 2.3C26.7 17.2 29 12.8 32 6.5z" fill="#FEE951"/>
+          <path d="M26.5 64c2.6 6.5 5.3 12 8.4 18.7 2.7-6.6 5.3-12 8.1-18.7" fill="none" transform="scale(0.72) translate(12 -4)"/>
+        </g>
+      </symbol>
+      <symbol id="d-duck" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19.5 27.5c-2.8-5.6-.8-11.4 4.8-13.7 4.6-2 9.7-.3 11.6 4 1.2 2.9.7 6.3-.7 8.7 1.8 2.2 2.9 4.7 3.2 7.2 7.8 1.7 13.4 7.5 13.4 15.6 0 4.6-1.8 8.5-4.7 11.2-5 1.8-22.8 1.9-28.2 0-5.2-3-8.4-7.6-8.4-13 0-6.4 3.9-12.7 9-15.6z" fill="#FEE951"/>
+          <path d="M14.4 28.2c-4.9-1.7-8.3-1.3-10.4 1.2 2.5 2.9 6.4 3.5 10.6 2.2"/>
+          <circle cx="25.8" cy="21" r="1.4" fill="currentColor" stroke="none"/>
+          <path d="M28.5 54.5c4 1.7 8.6 1.8 12.7.4M18 53.8c3.3 1.7 6.4 1.9 9.2 1.2"/>
+          <path d="M39.5 34.5c3.2 2.4 4.5 5.5 4.2 8.8-3 2.1-6.2 1.8-8.6-.7 1.8-2.5 3.3-5.2 4.4-8.1z"/>
+          <path d="M40 61.5c4.2-.4 7.9.1 10.8 1.3M14 62.4c3.8-.8 7.2-.8 10 0M26.5 63.6c3.3-.6 6.2-.5 8.7.3"/>
+        </g>
+      </symbol>
+      <symbol id="d-block" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21.5l20-9 20 9-20 10z" fill="#FEE951"/>
+          <path d="M12 21.5v23l20 9.5v-23z"/>
+          <path d="M52 21.5v23L32 54v-23z"/>
+          <path d="M21 28.8c2.6-2.4 5.2-4.6 8.2-6.7 1.9 1.5 3.8 3.2 5.6 5.1"/>
+          <path d="M39.5 36c1.4-2.2 2.5-2.4 3.5-.7 1-1.7 2.1-1.5 3.5.7 1.4 2.2 1 4.4-3.5 7.5-4.5-3.1-4.9-5.3-3.5-7.5z"/>
+        </g>
+      </symbol>
+      <symbol id="d-owl" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16.5 19.5c-2-5.3-1.6-9 .4-11.2 2.7 1.1 5.5 3.5 8.1 6.6 2.3-.6 4.9-.8 7-.4 2.1-.4 4.7-.2 7 .4 2.6-3.1 5.4-5.5 8.1-6.6 2 2.2 2.4 5.9.4 11.2 2.2 3.8 3.2 8.2 3.2 12.9C50.7 44.7 43 52 32 52S13.3 44.7 13.3 32.4c0-4.7 1-9.1 3.2-12.9z" fill="#FEE951"/>
+          <circle cx="23.8" cy="27.2" r="6.6" fill="#F6F7F4"/>
+          <circle cx="40.2" cy="27.2" r="6.6" fill="#F6F7F4"/>
+          <circle cx="24.6" cy="27.8" r="2" fill="currentColor" stroke="none"/>
+          <circle cx="39.4" cy="27.8" r="2" fill="currentColor" stroke="none"/>
+          <path d="M29 34.2c1.8 2.4 4.2 2.4 6 0"/>
+          <path d="M24 41.2c2.4 1.5 4.8 1.5 7.2 0M32.8 41.2c2.4 1.5 4.8 1.5 7.2 0M26.6 46.2c3.6 1.8 7.2 1.8 10.8 0"/>
+          <path d="M24 53.2l-1 5.2M40 53.2l1 5.2M20 58.2h7M37 58.2h7"/>
+        </g>
+      </symbol>
+      <symbol id="d-teddy" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="20.2" cy="16.3" r="6.4" fill="#FEE951"/>
+          <circle cx="43.8" cy="16.3" r="6.4" fill="#FEE951"/>
+          <path d="M16.5 24.2c-3.8 5-4 11.9.4 17 2.9 3.3 8.5 5.1 15.1 5.1s12.2-1.8 15.1-5.1c4.4-5.1 4.2-12 .4-17-2.9-3.8-8.4-7-15.5-7s-12.6 3.2-15.5 7z" fill="#FEE951"/>
+          <ellipse cx="32" cy="32.6" rx="7.4" ry="5.8" fill="#F6F7F4"/>
+          <path d="M28.4 31.2c1.4-.9 2.5-.8 3.6.2 1.1-1 2.2-1.1 3.6-.2-1 1.4-2.2 2.1-3.6 2.1s-2.6-.7-3.6-2.1z" fill="currentColor" stroke="none"/>
+          <path d="M32 33.4v2.8M28.6 37c2.2 1.3 4.6 1.3 6.8 0"/>
+          <circle cx="24.4" cy="27.6" r="1.2" fill="currentColor" stroke="none"/>
+          <circle cx="39.6" cy="27.6" r="1.2" fill="currentColor" stroke="none"/>
+          <path d="M19.6 44.4c-6.5 1.8-9.6 6.2-7.7 11.1 1.7 4.3 6.2 4.2 11.2 3.2M44.4 44.4c6.5 1.8 9.6 6.2 7.7 11.1-1.7 4.3-6.2 4.2-11.2 3.2"/>
+          <path d="M25 46.5c-3 1.2-5.6 3-7.4 5.4M39 46.5c3 1.2 5.6 3 7.4 5.4"/>
+          <path d="M32 45.2l4.5 3.4-4.5 3.5-4.5-3.5z"/>
+        </g>
+      </symbol>
+      <symbol id="d-giraffe" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22.5 17.5l-1-8.3M31.5 16l2.4-7.9"/>
+          <circle cx="21.2" cy="8.4" r="2.6" fill="#FEE951"/>
+          <circle cx="34.3" cy="7.3" r="2.6" fill="#FEE951"/>
+          <path d="M30.8 28.5c2.2-8.5-2-14.9-9.6-14.9-6.9 0-12 4.8-11.7 11.4.2 4.7 2.9 7.8 7.2 8.8-1 5.7-.4 11.2 2.5 15.2 4.8-.1 9.6.4 13.5 1.8 1.1-6.4.4-13.6-1.9-22.3z" fill="#FEE951"/>
+          <path d="M13.6 25.2c-4.2-2.3-4.2-5.2.4-7.6 2.7 1.7 4 3.9 3.4 6.7"/>
+          <circle cx="17.9" cy="19.8" r="1.4" fill="currentColor" stroke="none"/>
+          <path d="M13 25.7c1.7 1.3 3.4 1.3 5 .2"/>
+          <path d="M26.2 24.2c1 2.3 1.4 4.5 1.2 6.7M29.6 36.2c-1 2.2-1.4 4.5-1.2 6.8"/>
+          <path d="M21.5 58.3c-.3-6.1.3-11.5 1.8-16.3M29.8 59.8c-.5-5.2-.2-9.8.7-13.8"/>
+          <path d="M21.2 53.4h6.2M20.8 56.2h6.2M29.4 55.7h4.2"/>
+        </g>
+      </symbol>
+      <symbol id="d-thermometer" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(34 32 32)">
+          <rect x="25" y="6.5" width="14" height="36" rx="7"/>
+          <path d="M29 16h6M29 21.5h6M29 27h6M29 32.5h6"/>
+          <circle cx="32" cy="48.5" r="9.5" fill="#FEE951"/>
+          <path d="M32 42v-8" stroke="#FEE951" stroke-width="4"/>
+        </g>
+      </symbol>
+      <symbol id="d-sock" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 7.5l17.2-2.2 2.5 24.2c.5 5 2.4 8.6 8.1 10.8 6.4 2.4 8.3 7.5 5.8 12.5-2.5 5.1-9.6 6.8-16.2 4.4-7.3-2.6-11.2-7.6-13.2-14.2z" fill="#FEE951"/>
+          <path d="M21 12.2c5.5-.4 10.4-1.2 15.7-2.6M22.3 19.4c5.4-.1 10-.8 14.4-2.1"/>
+          <path d="M43.2 46.5c4.2-1.9 9-1.1 11.8 2.5 2.2 2.8 1.5 6.6-1.3 8.8-2.4-2.5-5.1-3.8-8.4-3.9"/>
+          <path d="M33.2 55.2c2.7 1.5 5.5 2 8.5 1.7"/>
+        </g>
+      </symbol>
+      <symbol id="d-moon" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M41.5 9.5c-9.2 1.2-16.4 8.4-17.3 17.6-1 10.2 6.4 19.2 16.6 20.5 5.4.7 10.4-1.1 14.2-4.6-9.3 1.7-18-4.2-20.1-13.4-2-8.7 2.1-16.6 6.6-20.1z" fill="#FEE951"/>
+          <path d="M45.2 30.2l1.8-4.7 1.9 4.7 4.8 1.4-4.8 1.8-1.9 4.6-1.8-4.6-4.8-1.8z"/>
+          <path d="M50 12.5l1-2.8 1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1z"/>
+        </g>
+      </symbol>
+      <symbol id="d-cloud" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 43.5c-6.1.2-10.5-3.5-10.5-8.7 0-5 4-8.8 9.2-8.7 1.1-6.2 6.4-10.6 12.8-10.6 6.9 0 12.4 4.9 13.1 11.4 6.2-1.5 11.8 2.1 11.8 8.3 0 4.9-3.6 8.1-8.6 8.3z" fill="#FEE951"/>
+          <path d="M21 49.2c1.8 2.4 2.2 4.2 1.2 5.4M32 48.2c1.9 2.7 2.3 4.7 1.1 6.2M43.2 49.2c1.8 2.4 2.2 4.2 1.2 5.4"/>
+          <path d="M25.5 30.8c1.3-2.7 3.4-4.3 6.4-4.8" opacity=".55"/>
+        </g>
+      </symbol>
+      <symbol id="d-flower" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 32c-2.2-6.4-.4-11.2 4.4-12.4 4 2.6 3.5 7.6-4.4 12.4zM32 32c6.4-2.2 11.2-.4 12.4 4.4-2.6 4-7.6 3.5-12.4-4.4zM32 32c2.2 6.4.4 11.2-4.4 12.4-4-2.6-3.5-7.6 4.4-12.4zM32 32c-6.4 2.2-11.2.4-12.4-4.4 2.6-4 7.6-3.5 12.4 4.4zM32 32c2-5.2 6.4-6.4 8.4-3.2 0 4.2-3.6 5.9-8.4 3.2zM32 32c5.2 2 6.4 6.4 3.2 8.4-4.2 0-5.9-3.6-3.2-8.4zM32 32c-2 5.2-6.4 6.4-8.4 3.2 0-4.2 3.6-5.9 8.4-3.2zM32 32c-5.2-2-6.4-6.4-3.2-8.4 4.2 0 5.9 3.6 3.2 8.4z" fill="#FEE951"/>
+          <circle cx="32" cy="32" r="5.2" fill="#FEE951"/>
+          <path d="M31.4 46.5c-.2 6.3.8 11 3.1 14.2M32.4 52.2c3.9-2.2 7.1-2.6 9.7-.9-1 3.2-4.2 4.3-9.7 2.6M31.7 56.6c-3.1-1.9-6-1.9-8.4.1 1.2 2.5 4.1 3.1 8.4.9"/>
+        </g>
+      </symbol>
+      <symbol id="d-sprout" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M31.7 46.5c-.3-9.4 0-16.4.9-21.2"/>
+          <path d="M32.6 30.2C24 30.6 17 26.2 15.6 17.2c8.8-.7 15.5 3.5 17 13z" fill="#FEE951"/>
+          <path d="M32.6 36.8c8.8.3 15.8-4.2 17.2-13.2-8.8-.6-15.5 3.6-17.2 13.2z"/>
+          <path d="M21 23.1c3.6 2.2 6.4 4.6 8.5 7.3M42.6 29.3c-3.4 2.3-6.2 4.9-8.2 7.8"/>
+          <path d="M15.4 51.2c8.8-2.2 24.4-2.4 33.2.2M13.2 56.4c11.2-2.1 27-2.1 37.8.2"/>
+        </g>
+      </symbol>
+      <symbol id="d-heart" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 55.8C23.6 49.2 10.2 39 9.7 27.2c-.4-8.2 5.3-14.7 12.8-14.7 4.5 0 8.1 2.2 9.9 5.7 2-3.5 5.6-5.7 10.1-5.7 7.5 0 13 6.5 12.6 14.7-.5 11.8-14.7 22-23.1 28.6z" fill="#FEE951"/>
+          <path d="M19.2 22.8c2.6-2.7 5.6-3.4 8.6-2.1" opacity=".55"/>
+        </g>
+      </symbol>
+      <symbol id="d-banana" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.2 18.2c-2.6 12.6 2.7 24.7 13.6 30.2 8.4 4.2 18.6 2.9 23.4-2.8-9.6 2.6-18.2-.4-24-7.3-4.7-5.6-6.2-12.3-5.2-20.4z" fill="#FEE951"/>
+          <path d="M14 18.2c-.5-3.8 1.3-6.9 4.7-8.8 2.1 1.7 2.8 3.8 2.5 6.5M48.8 47.8c2.6-1.1 4.8-.8 6.2 1.1-1.3 2.6-3.2 3.5-5.6 2.9"/>
+          <path d="M27.8 24.5c-.6 6.2 1.3 12.3 5.5 17.4" opacity=".5"/>
+        </g>
+      </symbol>
+      <symbol id="d-onesie" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23.5 10.5c.6 4.2 3.7 6.7 8.5 6.7s7.9-2.5 8.5-6.7l9.2 5.5c2.6 1.6 3.5 4.4 1.9 7.2l-4.8 7.8-4.2-2.4v7.2c0 4.6 1.4 9.2 4.2 13.7-4.9 3.6-10.5 5.4-14.8 5.4s-9.9-1.8-14.8-5.4c2.8-4.5 4.2-9.1 4.2-13.7v-7.2l-4.2 2.4-4.8-7.8c-1.6-2.8-.7-5.6 1.9-7.2z" fill="#F6F7F4"/>
+          <path d="M22.2 46.6c6.6 4 13 4 19.6 0" opacity=".55"/>
+          <path d="M28 52.1v2.2M32 53.2v2.2M36 52.1v2.2"/>
+          <path d="M32 23.5c2.1-3.5 7.5-1.5 6.1 2.3-.8 2.2-3.8 3.6-6.1 5.1-2.3-1.5-5.3-2.9-6.1-5.1-1.4-3.8 4-5.8 6.1-2.3z" fill="#FEE951"/>
+        </g>
+      </symbol>
+      <symbol id="d-pin" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-40 32 32)">
+          <path d="M28.2 14.5h7.6c3.4 1.2 4.6 4 3.6 7.2l7.9 21.2c2.7 1.1 4.7 2.5 6.1 4.5-3.7 2.3-8.9 3.1-15.9 2.2-5.9-.8-10.4-1.6-13.3-2.7-4.2-1.6-6.9-4.2-8.1-7.8 3.4-2.1 6.6-2.1 9.5 0l4.2-17.4c-1.7-2.5-2-6.9-.1-8.9 1.6-1.3 3.1-1.1 4.4.8 1.3-1.9 2.8-2.1 4.1-.8 1.5 2 1.1 6.3-.1 8.9z"/>
+          <path d="M24.7 22.2h14.6M26 17.4c1.7 1.5 3.4 2.1 5.2 2.1 1.8 0 3.5-.6 5.2-2.1" fill="#FEE951"/>
+          <path d="M28.4 30.2c.2 4.6 1.1 8.6 2.8 11.9M36.8 30.2c-.3 4.1-1 7.8-2.1 11.2"/>
+        </g>
+      </symbol>
+      <symbol id="d-rings" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 5.8l1.8 9.2"/>
+          <ellipse cx="32" cy="19.6" rx="8.2" ry="5.4" fill="#FEE951"/>
+          <ellipse cx="32" cy="30.2" rx="12.4" ry="6.4"/>
+          <ellipse cx="32" cy="41.8" rx="16.6" ry="7.3"/>
+          <ellipse cx="32" cy="54.2" rx="21" ry="7.8" fill="#FEE951"/>
+          <ellipse cx="32" cy="54.2" rx="11.2" ry="3.8" fill="#F6F7F4"/>
+          <path d="M23.6 30.8c1.6 2.7 4.4 4.4 8.4 5.2M17.2 42.8c2.8 3 7.2 4.8 13.2 5.5" opacity=".5"/>
+        </g>
+      </symbol>
+      <symbol id="d-ball" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="32" cy="32" r="24"/>
+          <path d="M32 8c-7.8 5.3-8.2 14.3-1 20.3 7.4-6 7.2-15-1-20.3z" fill="#FEE951"/>
+          <path d="M8.2 30.5c7.5 1.9 14.2 2 20.8-.4M55.8 32.8c-7.6-1.8-14.5-1.6-21 .6M29.8 36.4c-2.6 7.3-1.8 14 2.2 19.6M38.2 35.4c4.7 5.4 8.6 10.4 11.7 15.1"/>
+          <path d="M46.5 20.2c2.2.8 3.8 2.2 4.8 4.2" opacity=".5"/>
+        </g>
+      </symbol>
+      <symbol id="d-bib" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24.6 15.2c-6.2 1.3-9.9 5.7-10.2 12.3-.4 9.6 4.5 19.5 12.1 25.7 3.3 2.7 7.7 2.8 11 0 7.5-6.2 12.4-16.1 12.1-25.7-.3-6.6-4-11-10.2-12.3-1.8 3.5-3.3 5.3-7.4 5.3s-5.6-1.8-7.4-5.3z" fill="#F6F7F4"/>
+          <path d="M25 15.8c-3.6-5.4-9-6-12.7-2.4-2.8 2.7-2.7 6.4.9 9.2M39 15.8c3.6-5.4 9-6 12.7-2.4 2.8 2.7 2.7 6.4-.9 9.2"/>
+          <path d="M32 30.6c2.4-4 8.6-1.7 7 2.7-.9 2.5-4.4 4.1-7 5.9-2.6-1.8-6.1-3.4-7-5.9-1.6-4.4 4.6-6.7 7-2.7z" fill="#FEE951"/>
+          <path d="M25.2 49.2c4.3 2.4 9.3 2.4 13.6 0" opacity=".55"/>
+        </g>
+      </symbol>
+      <symbol id="d-pear" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M33 17c-4.5-2.4-8-1.9-10.5 1.4-2.3 3.1-2.2 7.6-4 12.1-2.2 5.5-5.7 8.3-5.4 14.7.4 8.4 8.2 12.5 18.7 12.5 10.6 0 18.5-4.2 18.8-12.6.2-6.3-3.4-9.2-5.6-14.7-1.7-4.3-1.7-8.8-4.1-11.9-2.2-2.9-4.9-3.2-7.9-1.5z" fill="#FEE951"/>
+          <path d="M33.2 17.2c-.5-4.9 1.2-8.5 5.4-10.4 2.5 1.8 2.7 5 1.8 8.4M36.8 9.9c4.1-2.8 8.2-2.8 11.7-.3-2.8 3.7-6.6 4.3-11.3 1.9"/>
+          <path d="M20.3 31.2c1.3 2.8 3.4 4.8 6.2 6" opacity=".5"/>
+        </g>
+      </symbol>
+      <symbol id="d-fish" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12.5 32.2c7.5-11.2 22.5-14.2 36.2-6.2 2.7 1.6 5 3.7 6.8 6.2-1.8 2.5-4.1 4.6-6.8 6.2-13.7 8-28.7 5-36.2-6.2z" fill="#FEE951"/>
+          <path d="M48.8 26c4.1-2.6 7.1-5.4 9.2-8.5.4 5.4.6 9.7.3 14.6 1.8 4.2 1.6 7.8-.5 10.9-2.2-3.1-5.2-6-9-8.5"/>
+          <path d="M29.2 24c3.8 3.2 3.8 6.2 0 9.8-2.4-2.6-4-5-4.8-7.2 2-1.6 3.6-2.5 4.8-2.6z"/>
+          <circle cx="21" cy="30.3" r="1.5" fill="currentColor" stroke="none"/>
+          <circle cx="11.2" cy="15.2" r="2.6"/><circle cx="6.5" cy="22.2" r="1.6"/>
+        </g>
+      </symbol>
+      <symbol id="d-foot" viewBox="0 0 64 64">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22.2 34.8c-6.8 1.5-10.8 7.1-9.2 13.3 1.7 6.8 8.5 10.1 16 9.6 8.7-.6 15.1-5.6 17.8-12.4 2-4.9 1.6-9.5-1.2-12.6-2.6-2.9-6.7-3.3-9.6-.9-2.3 2-3.6 4.1-6.5 4.8-2.9.7-5.2-2.5-7.3-1.8z" fill="#FEE951"/>
+          <ellipse cx="16.9" cy="24.5" rx="5.2" ry="6.6" transform="rotate(-22 16.9 24.5)" fill="#FEE951"/>
+          <ellipse cx="25.6" cy="15.9" rx="3.7" ry="4.5" transform="rotate(-12 25.6 15.9)"/>
+          <ellipse cx="33.2" cy="13.6" rx="3.2" ry="4" transform="rotate(2 33.2 13.6)"/>
+          <ellipse cx="40.3" cy="15.2" rx="2.8" ry="3.6" transform="rotate(10 40.3 15.2)"/>
+          <ellipse cx="46.5" cy="19.2" rx="2.5" ry="3.2" transform="rotate(24 46.5 19.2)"/>
+          <path d="M21.2 45.2c3.2 3.4 7.2 4.9 12 4.4" opacity=".5"/>
+        </g>
+      </symbol>
+
+      <!-- ============ Small interface icons (24 x 24) ============ -->
+      <symbol id="i-bottle" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.4 6.7c-.2-2 .5-3.7 1.6-4.7 1.1.9 1.8 2.7 1.6 4.7"/>
+          <path d="M8.7 7.4c1.2-.9 5.4-.9 6.6 0l-.4 2.1c-1.8.7-4 .7-5.8 0z"/>
+          <path d="M9.5 9.7c1.7-.6 3.4-.6 5 0l.9 9.1c.2 1.7-1.1 2.8-3.4 2.8s-3.6-1.1-3.4-2.8z"/>
+          <path d="M10.7 13h2.6M10.8 15.2h2.6"/>
+        </g>
+      </symbol>
+      <symbol id="i-sleep" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19.6 14.2c-1.1 3.5-4.7 5.5-8.4 4.5-3.6-1-5.8-4.7-4.8-8.3 1-3.4 4.2-5.4 7.6-4.8-1.8 1.8-2.3 4.6-1.1 7 1 2 3.5 2.8 6.7 1.6z"/>
+          <path d="M15.6 4.2h3.2l-3.2 3.4h3.4"/>
+        </g>
+      </symbol>
+      <symbol id="i-diaper" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 7.2c3.1.4 5.6 1.8 7.5 4.3 1.9-2.5 4.4-3.9 7.5-4.3.6 5.7-2.4 10.3-7.5 12.6-5.1-2.3-8.1-6.9-7.5-12.6z"/>
+          <path d="M6.2 9.5c.2 1.4 1 2.3 2.3 2.7M17.8 9.5c-.2 1.4-1 2.3-2.3 2.7M12 14.3v2.2"/>
+        </g>
+      </symbol>
+      <symbol id="i-pump" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.6 10.2h6.8l.8 7.5c.2 1.7-1.1 2.8-3.4 2.8h-1.6c-2.3 0-3.6-1.1-3.4-2.8z"/>
+          <path d="M10.3 10.2V7.4c0-1.5 1-2.7 2.7-2.7h1.2c1.4 0 2.6 1 2.6 2.4"/>
+          <path d="M10.2 14h3.6M10.4 16.5h3.2"/>
+          <path d="M6.4 4.5c-1 1.1-1.4 2.2-1.2 3.2M17.7 6.2c.3 1.4 0 2.7-.9 3.8"/>
+        </g>
+      </symbol>
+      <symbol id="i-tummy" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10.2" cy="15.5" r="4.2"/>
+          <path d="M13.4 12.5c1.9-2.2 3.9-3.9 6.3-5.2M15.4 5.4c1.4-.3 2.9-.2 4.4.2M14.9 9.2c1.5.1 2.8.6 4 1.4M3.8 20.4c5.4 1.2 10.9 1.3 16.4.3"/>
+          <path d="M8.6 14.4c1-.6 2.2-.6 3.3-.1"/>
+        </g>
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 3.6l1.8 5.2 5.2 1.9-5.2 1.9L11 17.8l-1.8-5.2-5.2-1.9 5.2-1.9z"/>
+          <path d="M18.4 15.5l.8 2.3 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+        </g>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M18.9 14.4c-1.4 3.6-5.3 5.4-9 4.1-3.6-1.3-5.5-5.2-4.2-8.8 1.2-3.3 4.5-5.1 7.9-4.4-1.9 1.7-2.6 4.4-1.5 6.7 1.1 2.3 3.6 3.2 6.8 2.4z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4.1"/>
+          <path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6"/>
+        </g>
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.3 9.3A8.3 8.3 0 1 1 4 14"/>
+          <path d="M4.2 4.8v4.7h4.7M12 7.6V12l2.9 1.8"/>
+        </g>
+      </symbol>
+      <symbol id="i-trends" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.2 19.5h15.6M6.6 19.5v-5.2M11.4 19.5V8.4M16.2 19.5V4.5M20 4.2l-3.8 4.2"/>
+        </g>
+      </symbol>
+      <symbol id="i-growth" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20.2V9.5"/>
+          <path d="M12 12.4c-3.9.2-6.5-1.7-7-5.7 3.9-.2 6.6 1.6 7 5.7zM12 15c3.9.2 6.5-1.7 7-5.7-3.9-.2-6.6 1.6-7 5.7z"/>
+          <path d="M7.6 20.3h8.8"/>
+        </g>
+      </symbol>
+      <symbol id="i-food" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.2 12.4h15.6c-.4 4.4-3.2 6.8-7.8 6.8s-7.4-2.4-7.8-6.8z"/>
+          <path d="M8.6 9.5c-.7-1.2-.2-2 .9-2.8M12.4 9.5c-.7-1.2-.2-2 .9-2.8M16.2 9.5c-.7-1.2-.2-2 .9-2.8M9 19.3l-1 1.6M15 19.3l1 1.6"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="nav" id="site-nav">
+    <div class="nav__inner">
+      <a class="brand" href="#hero" aria-label="Mallow home">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M7.2 17.6c0-6.5 3.3-10.2 8.8-10.2s8.8 3.7 8.8 10.2c0 5.4-3.1 8.3-8.8 8.3s-8.8-2.9-8.8-8.3z" fill="#FEE951"/>
+        <path d="M16 7.6c-.2-3 1.2-5.2 4.2-6.4.6 3-1 5.3-4.2 6.4zM15.6 7.8c-2.8-.4-4.7-2-5.5-4.8 2.9.1 4.8 1.8 5.5 4.8z" fill="currentColor"/>
+        <path d="M11.7 18.2c.2 1.3 1 2 2.4 2.1M20.3 18.2c-.2 1.3-1 2-2.4 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+        <span class="brand__word">mallow</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#home-screen">Features <span class="nav__caret" aria-hidden="true"></span></a>
+        <a href="#home-screen" data-soon="Apple Watch">Apple Watch</a>
+        <a href="#home-screen" data-soon="MCP">MCP</a>
+        <a href="#home-screen" data-soon="About">About</a>
+      </nav>
+      <a class="store-btn store-btn--compact" href="#home-screen" data-store aria-label="Download Mallow on the App Store">
+        <svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 12.8c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-2-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.4-.8s2 .8 3.4.8c1.4 0 2.3-1.2 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-3.1-1.2-3.1-4zM14.1 5.3c.7-.9 1.2-2.1 1-3.3-1.1 0-2.4.7-3.2 1.6-.7.8-1.3 2-1.1 3.2 1.2.1 2.5-.6 3.3-1.5z"/></svg>
+        <span class="store-btn__copy"><span class="store-btn__small">Download on the</span><span class="store-btn__big">App Store</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================== HERO ============================== -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <h1 class="hero__title" id="hero-title">Nobody has to ask<br><span class="tone">when the last feed was.</span></h1>
+        <p class="hero__sub">Feeds, diapers, sleep and growth — logged in about five seconds, on every caregiver's phone.</p>
+        <div class="hero__actions">
+          <a class="store-btn store-btn--hero" href="#home-screen" data-store aria-label="Download Mallow on the App Store">
+            <svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 12.8c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-2-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.4-.8s2 .8 3.4.8c1.4 0 2.3-1.2 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-3.1-1.2-3.1-4zM14.1 5.3c.7-.9 1.2-2.1 1-3.3-1.1 0-2.4.7-3.2 1.6-.7.8-1.3 2-1.1 3.2 1.2.1 2.5-.6 3.3-1.5z"/></svg>
+            <span class="store-btn__copy"><span class="store-btn__small">Download on the</span><span class="store-btn__big">App Store</span></span>
+          </a>
+          <a class="ghost-btn" href="#home-screen">Bring your history <span class="ghost-btn__arrow" aria-hidden="true">→</span></a>
+        </div>
+        <p class="hero__micro">Free, and no subscription. Not a trial.</p>
+      </div>
+
+      <div class="hero__stage">
+        <div class="hero__piles">
+<!-- Left pile: 32 doodles -->
+<div class="pile pile--left" data-pile="left" aria-hidden="true">
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:42%;--y:20%;--r:6deg;--s:1.02;--d:100ms;--z:2" focusable="false"><use href="#d-cloud"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:57%;--y:24%;--r:-14deg;--s:0.98;--d:126ms;--z:2" focusable="false"><use href="#d-bottle"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:67%;--y:29%;--r:12deg;--s:0.86;--d:152ms;--z:2" focusable="false"><use href="#d-star"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:25%;--y:28%;--r:-10deg;--s:1.04;--d:178ms;--z:2" focusable="false"><use href="#d-moon"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:40%;--y:35%;--r:-5deg;--s:1.14;--d:204ms;--z:2" focusable="false"><use href="#d-owl"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:55%;--y:35%;--r:8deg;--s:1.1;--d:230ms;--z:2" focusable="false"><use href="#d-teddy"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:67%;--y:42%;--r:10deg;--s:0.96;--d:256ms;--z:2" focusable="false"><use href="#d-duck"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:5%;--y:41%;--r:20deg;--s:0.95;--d:282ms;--z:2" focusable="false"><use href="#d-rattle"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:19%;--y:45%;--r:6deg;--s:0.94;--d:308ms;--z:2" focusable="false"><use href="#d-flower"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:33%;--y:44%;--r:9deg;--s:1.04;--d:334ms;--z:2" focusable="false"><use href="#d-rings"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:47%;--y:48%;--r:-6deg;--s:1.04;--d:360ms;--z:2" focusable="false"><use href="#d-giraffe"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:60%;--y:48%;--r:16deg;--s:0.95;--d:386ms;--z:2" focusable="false"><use href="#d-sock"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:13%;--y:55%;--r:-14deg;--s:0.98;--d:412ms;--z:3" focusable="false"><use href="#d-block"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:27%;--y:57%;--r:-8deg;--s:0.86;--d:438ms;--z:3" focusable="false"><use href="#d-duck"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:42%;--y:56%;--r:15deg;--s:0.92;--d:464ms;--z:3" focusable="false"><use href="#d-bib"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:56%;--y:58%;--r:32deg;--s:0.88;--d:490ms;--z:3" focusable="false"><use href="#d-pin"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:67%;--y:62%;--r:-12deg;--s:1.02;--d:516ms;--z:3" focusable="false"><use href="#d-pear"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:2%;--y:66%;--r:-20deg;--s:0.98;--d:542ms;--z:3" focusable="false"><use href="#d-pacifier"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:17%;--y:67%;--r:-6deg;--s:1.04;--d:568ms;--z:3" focusable="false"><use href="#d-onesie"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:32%;--y:68%;--r:5deg;--s:1.04;--d:594ms;--z:3" focusable="false"><use href="#d-ball"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:47%;--y:67%;--r:-10deg;--s:0.94;--d:620ms;--z:3" focusable="false"><use href="#d-bottle"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:61%;--y:69%;--r:12deg;--s:0.92;--d:646ms;--z:3" focusable="false"><use href="#d-heart"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:9%;--y:78%;--r:24deg;--s:1.0;--d:672ms;--z:3" focusable="false"><use href="#d-banana"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:24%;--y:77%;--r:-8deg;--s:0.88;--d:698ms;--z:3" focusable="false"><use href="#d-star"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:39%;--y:78%;--r:12deg;--s:0.98;--d:724ms;--z:3" focusable="false"><use href="#d-sock"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:54%;--y:80%;--r:-6deg;--s:0.98;--d:750ms;--z:3" focusable="false"><use href="#d-fish"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:66%;--y:82%;--r:4deg;--s:0.96;--d:776ms;--z:3" focusable="false"><use href="#d-sprout"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:1%;--y:88%;--r:10deg;--s:0.96;--d:802ms;--z:3" focusable="false"><use href="#d-block"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:15%;--y:89%;--r:8deg;--s:0.98;--d:828ms;--z:3" focusable="false"><use href="#d-pear"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:30%;--y:88%;--r:-16deg;--s:0.92;--d:854ms;--z:3" focusable="false"><use href="#d-cloud"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:45%;--y:89%;--r:6deg;--s:1.0;--d:880ms;--z:3" focusable="false"><use href="#d-foot"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:60%;--y:89%;--r:24deg;--s:0.86;--d:906ms;--z:3" focusable="false"><use href="#d-thermometer"/></svg>
+</div>
+<!-- Right pile: 32 doodles -->
+<div class="pile pile--right" data-pile="right" aria-hidden="true">
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:44%;--y:21%;--r:6deg;--s:0.86;--d:163ms;--z:2" focusable="false"><use href="#d-star"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:29%;--y:25%;--r:-8deg;--s:1.0;--d:189ms;--z:2" focusable="false"><use href="#d-moon"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:19%;--y:29%;--r:9deg;--s:0.94;--d:215ms;--z:2" focusable="false"><use href="#d-duck"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:61%;--y:29%;--r:4deg;--s:1.04;--d:241ms;--z:2" focusable="false"><use href="#d-cloud"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:46%;--y:35%;--r:-4deg;--s:1.1;--d:267ms;--z:2" focusable="false"><use href="#d-teddy"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:31%;--y:35%;--r:-1deg;--s:1.12;--d:293ms;--z:2" focusable="false"><use href="#d-owl"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:19%;--y:41%;--r:3deg;--s:1.04;--d:319ms;--z:2" focusable="false"><use href="#d-giraffe"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:81%;--y:42%;--r:18deg;--s:0.94;--d:345ms;--z:2" focusable="false"><use href="#d-rattle"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:67%;--y:45%;--r:8deg;--s:0.92;--d:371ms;--z:2" focusable="false"><use href="#d-flower"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:53%;--y:44%;--r:9deg;--s:0.96;--d:397ms;--z:2" focusable="false"><use href="#d-sock"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:39%;--y:48%;--r:-5deg;--s:1.0;--d:423ms;--z:2" focusable="false"><use href="#d-rings"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:26%;--y:48%;--r:12deg;--s:0.98;--d:449ms;--z:2" focusable="false"><use href="#d-bottle"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:73%;--y:56%;--r:-13deg;--s:0.9;--d:475ms;--z:3" focusable="false"><use href="#d-bib"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:59%;--y:57%;--r:-10deg;--s:0.96;--d:501ms;--z:3" focusable="false"><use href="#d-block"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:44%;--y:56%;--r:-7deg;--s:1.0;--d:527ms;--z:3" focusable="false"><use href="#d-pear"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:30%;--y:58%;--r:24deg;--s:0.86;--d:553ms;--z:3" focusable="false"><use href="#d-pin"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:19%;--y:62%;--r:-14deg;--s:0.98;--d:579ms;--z:3" focusable="false"><use href="#d-pacifier"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:84%;--y:66%;--r:-12deg;--s:0.92;--d:605ms;--z:3" focusable="false"><use href="#d-heart"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:69%;--y:67%;--r:16deg;--s:0.98;--d:631ms;--z:3" focusable="false"><use href="#d-banana"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:54%;--y:68%;--r:-3deg;--s:0.96;--d:657ms;--z:3" focusable="false"><use href="#d-fish"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:39%;--y:67%;--r:5deg;--s:0.96;--d:683ms;--z:3" focusable="false"><use href="#d-sprout"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:25%;--y:69%;--r:1deg;--s:1.02;--d:709ms;--z:3" focusable="false"><use href="#d-ball"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:77%;--y:78%;--r:16deg;--s:0.92;--d:735ms;--z:3" focusable="false"><use href="#d-duck"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:62%;--y:77%;--r:-5deg;--s:0.88;--d:761ms;--z:3" focusable="false"><use href="#d-star"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:47%;--y:78%;--r:-15deg;--s:0.92;--d:787ms;--z:3" focusable="false"><use href="#d-cloud"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:32%;--y:80%;--r:7deg;--s:0.9;--d:813ms;--z:3" focusable="false"><use href="#d-flower"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:20%;--y:81%;--r:6deg;--s:1.0;--d:839ms;--z:3" focusable="false"><use href="#d-onesie"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:85%;--y:88%;--r:6deg;--s:0.94;--d:865ms;--z:3" focusable="false"><use href="#d-block"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:71%;--y:89%;--r:8deg;--s:1.0;--d:891ms;--z:3" focusable="false"><use href="#d-foot"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:56%;--y:88%;--r:7deg;--s:0.98;--d:917ms;--z:3" focusable="false"><use href="#d-pear"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:41%;--y:89%;--r:-7deg;--s:0.96;--d:943ms;--z:3" focusable="false"><use href="#d-sprout"/></svg>
+  <svg class="doodle" viewBox="0 0 64 64" style="--x:27%;--y:89%;--r:21deg;--s:0.86;--d:969ms;--z:3" focusable="false"><use href="#d-thermometer"/></svg>
+</div>
+
+        </div>
+        <div class="hero__phone">
+          <div class="phone" role="img" aria-label="Mallow app home screen for Luz, 4 months old: last feeding 2 hours 10 minutes ago, 120 millilitres, with sleep, diaper, pump and tummy time cards.">
+      <div class="phone__frame">
+        <div class="phone__island"></div>
+        <div class="phone__screen">
+          <div class="statusbar"><span class="statusbar__time">8:23</span><span class="statusbar__icons" aria-hidden="true">
+          <svg viewBox="0 0 18 12" width="16" height="11"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></svg>
+          <svg viewBox="0 0 16 12" width="15" height="11"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 4.3c3.6-3.3 9.4-3.3 13 0"/><path d="M4 7c2.2-2 5.8-2 8 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></g></svg>
+          <svg viewBox="0 0 25 12" width="23" height="11"><rect x="0.7" y="0.7" width="20" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".55"/><rect x="2.6" y="2.6" width="15.4" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.6 4.1v3.8c1.1-.3 1.5-1 1.5-1.9s-.4-1.6-1.5-1.9z" fill="currentColor" opacity=".6"/></svg>
+        </span></div>
+          <div class="appbar">
+            <span class="mini-brand"><svg class="mini-brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M7.2 17.6c0-6.5 3.3-10.2 8.8-10.2s8.8 3.7 8.8 10.2c0 5.4-3.1 8.3-8.8 8.3s-8.8-2.9-8.8-8.3z" fill="#FEE951"/>
+        <path d="M16 7.6c-.2-3 1.2-5.2 4.2-6.4.6 3-1 5.3-4.2 6.4zM15.6 7.8c-2.8-.4-4.7-2-5.5-4.8 2.9.1 4.8 1.8 5.5 4.8z" fill="currentColor"/>
+        <path d="M11.7 18.2c.2 1.3 1 2 2.4 2.1M20.3 18.2c-.2 1.3-1 2-2.4 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg><span>mallow</span></span>
+            <span class="avatar">AP</span>
+          </div>
+          <div class="baby-row">
+            <div><p class="label-small">Today</p><p class="baby-name">Luz</p></div>
+            <p class="baby-age">4 months old</p>
+          </div>
+          <div class="ai-card">
+            <span class="ai-card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"/></svg></span>
+            <div class="ai-card__copy"><p class="ai-card__title">Connect Mallow to your AI</p><p class="ai-card__body">Ask questions about your baby using their real data. <span class="ai-card__link">Learn more ›</span></p></div>
+            <span class="card-x ai-card__x"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span>
+          </div>
+          <div class="nap-pill">
+            <svg class="nap-pill__moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
+            <span class="nap-pill__text">Next nap likely <strong>10:40–11:10</strong></span>
+            <span class="card-x"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span>
+          </div>
+          <div class="feed-card" data-feed-card>
+            <div class="feed-card__top">
+              <span class="icon-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bottle"/></svg></span>
+              <span class="add-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="feed-card__copy">
+              <p class="card-title">Feed</p>
+              <p class="card-meta">Last feeding 2h 10m ago</p>
+            </div>
+            <p class="feed-amount"><span class="feed-amount__num">120</span><span class="feed-amount__unit">mL</span></p>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-card">
+            <div class="mini-card__top"><span class="icon-disc icon-disc--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sleep"/></svg></span><span class="add-btn add-btn--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+            <p class="mini-card__title">Sleep</p>
+            <p class="mini-card__meta">1h 05m ago</p>
+          </div>
+            <div class="mini-card">
+            <div class="mini-card__top"><span class="icon-disc icon-disc--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diaper"/></svg></span><span class="add-btn add-btn--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+            <p class="mini-card__title">Diaper</p>
+            <p class="mini-card__meta">wet</p>
+          </div>
+            <div class="mini-card">
+            <div class="mini-card__top"><span class="icon-disc icon-disc--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pump"/></svg></span><span class="add-btn add-btn--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+            <p class="mini-card__title">Pump</p>
+            <p class="mini-card__meta">90 mL today</p>
+          </div>
+            <div class="mini-card">
+            <div class="mini-card__top"><span class="icon-disc icon-disc--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tummy"/></svg></span><span class="add-btn add-btn--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+            <p class="mini-card__title">Tummy time</p>
+            <p class="mini-card__meta">12m today</p>
+          </div>
+          </div>
+          <div class="tabbar">
+            <span class="tab tab--active"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="tab__label">Activity</span></span>
+            <span class="tab"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-history"/></svg></span><span class="tab__label">History</span></span>
+            <span class="tab"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trends"/></svg></span><span class="tab__label">Trends</span></span>
+            <span class="tab"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-growth"/></svg></span><span class="tab__label">Growth</span></span>
+            <span class="tab"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-food"/></svg></span><span class="tab__label">Food</span></span>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== THE HOME SCREEN ============================== -->
+    <section class="night" id="home-screen" aria-labelledby="home-screen-title">
+      <div class="clock-rail" id="clock-rail" aria-hidden="true">
+        <div class="clock-rail__ticks"></div>
+        <div class="clock-rail__label" id="clock-label"><span class="clock-rail__hand"></span><span id="clock-text">4:12am</span></div>
+      </div>
+
+      <div class="night__inner">
+        <div class="night__copy">
+          <p class="eyebrow eyebrow--night"><span class="eyebrow__line" aria-hidden="true"></span>The Home Screen</p>
+          <h2 class="night__title" id="home-screen-title">See the last feed<br><span class="tone">at a glance.</span></h2>
+          <p class="night__body">It is 4am, neither of you can remember, and neither of you wants to be the one who asks. The card at the top of the home screen already says: 4h 50m ago, 90ml.</p>
+          <svg class="parent-doodle" viewBox="0 0 480 300" role="img" aria-label="Line drawing of a tired parent cradling a baby and holding a bottle, with one yellow dot.">
+          <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- parent hair bun and head -->
+            <path d="M150 60c-9-5-14-14-12-24 2-11 13-18 25-16 12 2 19 11 19 22"/>
+            <path d="M147 45c4-7 11-10 19-9M143 65c8-7 17-9 27-5"/>
+            <path d="M166 57c-17 13-26 36-19 58 6 20 25 35 48 35 15 0 28-7 35-20 8-16 4-38-7-54-12-17-37-29-57-19z"/>
+            <path d="M188 62c10-5 21-4 30 3 5 4 8 9 9 15"/>
+            <path d="M197 88c4 3 8 3 12 0M228 91c2 2 2 5 0 7-2 2-4 3-7 3M214 112c7 4 14 4 21 0"/>
+            <path d="M172 139c-14 15-23 38-25 63-2 21 0 42 8 59 5 11 13 18 25 20"/>
+            <!-- shoulder, chest and seated lap -->
+            <path d="M180 136c28 15 54 35 75 59 9 11 20 16 34 17 17 1 37 3 53 10 22 10 37 24 58 29 17 4 33 1 44-9"/>
+            <path d="M156 281c8 10 24 15 44 16 38 2 83 1 119-5 25-4 47-11 60-23"/>
+            <!-- far arm wrapping the baby -->
+            <path d="M186 151c19 25 39 47 65 62 25 14 55 21 89 23"/>
+            <path d="M197 147c27 9 49 25 67 46"/>
+            <!-- baby head -->
+            <path d="M318 176c-16 1-28 12-29 28-1 18 12 33 32 34 21 1 36-12 37-31 1-18-16-32-40-31z"/>
+            <path d="M322 170c1-6 5-9 11-9M318 178c8-11 22-13 33-5"/>
+            <path d="M328 194c3 2 6 2 9 1M359 199c1 4-1 7-4 8M345 217c6-1 11-4 14-9"/>
+            <!-- swaddle -->
+            <path d="M302 220c-16 5-33 9-49 10-23 1-42 12-53 28 25 16 62 22 99 15 20-4 37-11 50-22-20 0-35-9-47-31z"/>
+            <path d="M231 247c25 6 50 4 75-7M282 225c9 8 20 15 33 19M218 274c19 7 41 9 63 7"/>
+            <!-- tiny baby arm -->
+            <path d="M311 234c7-8 14-13 23-15 5 5 2 11-7 16"/>
+            <!-- bottle held to baby's mouth -->
+            <path d="M366 190c14-11 26-20 39-28 3-1 6 1 8 3l24 26c2 2 2 6 0 8-13 12-25 22-38 31-3 2-6 2-8-1l-25-27c-2-3-1-7 0-12z"/>
+            <path d="M399 171c2-8 7-13 15-16 4 4 6 9 5 15"/>
+            <path d="M374 197l26 27M404 177l17 18"/>
+            <path d="M383 185c2 2 4 3 6 4M392 178c2 2 4 3 6 4"/>
+            <!-- parent supporting hand at the bottle -->
+            <path d="M212 159c20 1 37 8 50 21 12 12 27 19 45 22"/>
+            <path d="M308 202c9-5 18-6 28-2 5 2 6 7 1 9-7 2-15 3-23 2M313 211c7-1 14-1 21 1"/>
+            <!-- bottle cap: the one yellow dot -->
+            <circle cx="434" cy="152" r="6.5" fill="#FEE951" stroke="none"/>
+            <!-- small sleepy stars, line only -->
+            <path d="M99 93l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM407 54l2.4 6.5 6.5 2.4-6.5 2.4-2.4 6.5-2.4-6.5-6.5-2.4 6.5-2.4z"/>
+            <path d="M77 183c4 4 8 6 14 7M84 199c3 2 6 3 10 3"/>
+            <!-- ground scribble -->
+            <path d="M116 296c34-9 80-11 124-7 50 4 105 10 159 3" opacity=".45"/>
+          </g>
+        </svg>
+        </div>
+
+        <div class="night__visual">
+          <svg class="perch-doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="#d-owl"/></svg>
+          <span class="perch-mark perch-mark--one" aria-hidden="true"></span>
+          <span class="perch-mark perch-mark--two" aria-hidden="true"></span>
+          <div class="night__phone">
+            <div class="phone phone--night" role="img" aria-label="Mallow app home screen at night showing Luz, 4 months old, last feeding 4 hours 50 minutes ago, 90 millilitres.">
+      <div class="phone__frame">
+        <div class="phone__island"></div>
+        <div class="phone__screen">
+          <div class="statusbar"><span class="statusbar__time">8:23</span><span class="statusbar__icons" aria-hidden="true">
+          <svg viewBox="0 0 18 12" width="16" height="11"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></svg>
+          <svg viewBox="0 0 16 12" width="15" height="11"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 4.3c3.6-3.3 9.4-3.3 13 0"/><path d="M4 7c2.2-2 5.8-2 8 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></g></svg>
+          <svg viewBox="0 0 25 12" width="23" height="11"><rect x="0.7" y="0.7" width="20" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".55"/><rect x="2.6" y="2.6" width="15.4" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.6 4.1v3.8c1.1-.3 1.5-1 1.5-1.9s-.4-1.6-1.5-1.9z" fill="currentColor" opacity=".6"/></svg>
+        </span></div>
+          <div class="appbar">
+            <span class="mini-brand"><svg class="mini-brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M7.2 17.6c0-6.5 3.3-10.2 8.8-10.2s8.8 3.7 8.8 10.2c0 5.4-3.1 8.3-8.8 8.3s-8.8-2.9-8.8-8.3z" fill="#FEE951"/>
+        <path d="M16 7.6c-.2-3 1.2-5.2 4.2-6.4.6 3-1 5.3-4.2 6.4zM15.6 7.8c-2.8-.4-4.7-2-5.5-4.8 2.9.1 4.8 1.8 5.5 4.8z" fill="currentColor"/>
+        <path d="M11.7 18.2c.2 1.3 1 2 2.4 2.1M20.3 18.2c-.2 1.3-1 2-2.4 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg><span>mallow</span></span>
+            <span class="avatar">AP</span>
+          </div>
+          <div class="baby-row">
+            <div><p class="label-small">Today</p><p class="baby-name">Luz</p></div>
+            <p class="baby-age">4 months old</p>
+          </div>
+          <div class="ai-card">
+            <span class="ai-card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"/></svg></span>
+            <div class="ai-card__copy"><p class="ai-card__title">Connect Mallow to your AI</p><p class="ai-card__body">Ask questions about your baby using their real data. <span class="ai-card__link">Learn more ›</span></p></div>
+            <span class="card-x ai-card__x"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span>
+          </div>
+          <div class="nap-pill">
+            <svg class="nap-pill__moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
+            <span class="nap-pill__text">Next nap likely <strong>10:40–11:10</strong></span>
+            <span class="card-x"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span>
+          </div>
+          <div class="feed-card" data-feed-card>
+            <div class="feed-card__top">
+              <span class="icon-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bottle"/></svg></span>
+              <span class="add-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="feed-card__copy">
+              <p class="card-title">Feed</p>
+              <p class="card-meta">Last feeding 4h 50m ago</p>
+            </div>
+            <p class="feed-amount"><span class="feed-amount__num">90</span><span class="feed-amount__unit">mL</span></p>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-card">
+            <div class="mini-card__top"><span class="icon-disc icon-disc--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sleep"/></svg></span><span class="add-btn add-btn--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+            <p class="mini-card__title">Sleep</p>
+            <p class="mini-card__meta">35m ago</p>
+          </div>
+            <div class="mini-card">
+            <div class="mini-card__top"><span class="icon-disc icon-disc--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diaper"/></svg></span><span class="add-btn add-btn--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+            <p class="mini-card__title">Diaper</p>
+            <p class="mini-card__meta">wet</p>
+          </div>
+            <div class="mini-card">
+            <div class="mini-card__top"><span class="icon-disc icon-disc--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pump"/></svg></span><span class="add-btn add-btn--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+            <p class="mini-card__title">Pump</p>
+            <p class="mini-card__meta">90 mL today</p>
+          </div>
+            <div class="mini-card">
+            <div class="mini-card__top"><span class="icon-disc icon-disc--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tummy"/></svg></span><span class="add-btn add-btn--sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+            <p class="mini-card__title">Tummy time</p>
+            <p class="mini-card__meta">12m today</p>
+          </div>
+          </div>
+          <div class="tabbar">
+            <span class="tab tab--active"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="tab__label">Activity</span></span>
+            <span class="tab"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-history"/></svg></span><span class="tab__label">History</span></span>
+            <span class="tab"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trends"/></svg></span><span class="tab__label">Trends</span></span>
+            <span class="tab"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-growth"/></svg></span><span class="tab__label">Growth</span></span>
+            <span class="tab"><span class="tab__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-food"/></svg></span><span class="tab__label">Food</span></span>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+          </div>
+          <div class="popout" id="popout" aria-hidden="true">
+            <div class="popout__top">
+              <span class="icon-disc icon-disc--pop"><svg viewBox="0 0 24 24"><use href="#i-bottle"/></svg></span>
+              <span class="add-btn add-btn--pop"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></span>
+            </div>
+            <p class="popout__title">Feed</p>
+            <p class="popout__meta">Last feeding 4h 50m ago</p>
+            <p class="popout__amount"><span class="popout__num">90</span><span class="popout__unit">mL</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

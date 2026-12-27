@@ -1,0 +1,11 @@
+# Android signing secrets — never commit these
+app/android/key.properties
+app/android/keystore/
+*.jks
+*.keystore
+
+# Local Android SDK location
+app/android/local.properties
+
+# Local QA scratch (screenshots, pulled APKs)
+qa/
